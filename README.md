@@ -1,98 +1,162 @@
-# Voace — Live Presentation Coach
+# Voace
 
-Real-time, fully local speech recognition that coaches students while they rehearse a talk:
-live captions, pace, filler words, pauses, timer, and a report after each run.
+Voace is a presentation coach that runs on your own laptop. You rehearse a talk out loud and Voace
+listens: it shows live captions, tells you when you speak too fast, counts filler words such as "um" and
+"eh", notices long pauses and keeps time. After each run you get a report, and over several runs you can
+see how you are improving.
 
-## Setup
+Voace works in English and in Bahasa campur (Indonesian with English words mixed in). Everything runs on
+your computer: your voice is never sent to the internet, and once Voace is installed it works offline.
+
+## What Voace does
+
+- **Live captions** of what you say, with words the recognizer was unsure about underlined.
+- **Pace**: your speaking speed in words per minute, with a gentle "slow down" nudge when you stay above
+  your target for 10 seconds.
+- **Filler words**: counts "um", "uh", "eh", "emm" and spoken fillers such as "you know" or "jadi". Words
+  like "so" or "jadi" only count when they are used as a filler, not inside a normal sentence. You can
+  edit the list.
+- **Pauses**: tells good pauses apart from long ones, and nudges you when you freeze.
+- **Timer**: time spoken against your target duration, overall and per slide.
+- **Slides**: upload your deck as PDF or PowerPoint and move through it while you rehearse. Names and
+  technical terms on your slides help Voace recognize them correctly.
+- **Teleprompter** (optional): show your speaker notes, or a full script that follows along and marks
+  the lines you skipped.
+- **Feedback level**: Full (captions, meters and nudges), Minimal (timer and nudges only) or Silent
+  (timer only, everything else in the report).
+- **Report** after each run: the full transcript with fillers marked, pace over time, pauses, filler
+  breakdown, time per slide and practical suggestions.
+- **Progress**: how your pace, fillers and timing change from run to run.
+- **Profiles**: several people can use one laptop, each with their own talks and history.
+
+## What you need
+
+- A laptop with Windows 10 or 11, or macOS 14 or later on Apple silicon (Linux also works).
+- At least 8 GB of memory and about 3 GB of free disk space.
+- The laptop's built-in microphone is enough.
+- Google Chrome, Microsoft Edge or Safari. Firefox does not work with Voace's microphone input.
+- An internet connection only while installing.
+
+English mode runs smoothly even on older laptops: on a 2016 laptop with a dual-core processor, words
+appear on screen about 0.8 seconds after you say them. Bahasa campur mode needs more processing power;
+on a recent laptop words appear about 3 seconds after you say them, and on older laptops it can fall
+behind.
+
+## Install
+
+Installing takes about 5 to 15 minutes, depending on your internet connection. You do not need to install
+Python or anything else first.
+
+**Windows.** Open PowerShell (press the Start button, type `PowerShell` and press Enter), paste this line
+and press Enter:
+
+```powershell
+irm https://raw.githubusercontent.com/kacangdisko/voace/main/install.ps1 | iex
+```
+
+**macOS.** Open Terminal (press Command and Space, type `Terminal` and press Enter), paste this line and
+press Enter:
 
 ```bash
-# macOS (Apple Silicon)                      # Windows (PowerShell)
-python3.12 -m venv .venv                     # py -3.12 -m venv .venv
-source .venv/bin/activate                    # .\.venv\Scripts\Activate.ps1
-pip install -r requirements-mac.txt          # pip install -r requirements-windows.txt
-
-python scripts/download_models.py            # Nemotron 560 ms (~460 MB) + Silero VAD
+curl -fsSL https://raw.githubusercontent.com/kacangdisko/voace/main/install.sh | bash
 ```
 
-macOS with the python.org installer: if the download fails with `CERTIFICATE_VERIFY_FAILED`,
-run `/Applications/Python 3.12/Install Certificates.command` once.
+The installer:
 
-## Run
+1. downloads the latest version of Voace into a folder named `Voace` in your home folder,
+2. sets up its own copy of Python with the packages Voace needs, separate from anything else on your
+   computer,
+3. downloads the speech recognition models (about 1 GB),
+4. puts a **Voace** shortcut on your Desktop.
 
-```bash
-uvicorn app.server:app --port 8000
-```
+## Start Voace
 
-Open http://localhost:8000 in Chrome, Edge or Safari (Firefox cannot resample the mic to 16 kHz).
+Double-click **Voace** on your Desktop. A small window opens; keep it open while you use Voace and close
+it when you are done. After a few seconds Voace opens in your browser. If it does not, go to
+http://localhost:8000 yourself.
 
-## Evaluate
+The first time you start a rehearsal, the browser asks for permission to use the microphone. Choose
+Allow.
 
-```bash
-# Accuracy: fast replay, then score against references ("<id> <text>" per line)
-python -m eval.replay data/raw/*.wav --out results/baseline
-python -m eval.wer data/refs.txt results/baseline/hyps.txt              # fillers kept
-python -m eval.wer data/refs.txt results/baseline/hyps.txt --drop-fillers --show
+## Your first rehearsal
 
-# Latency: same pipeline, fed at real speed
-python -m eval.replay data/raw/*.wav --out results/baseline-rt --realtime
+1. **Create a profile.** Type your name. Your talks and results are saved under this profile.
+2. **Set up your talk** on the Setup page:
+   - give the talk a name and set the target duration,
+   - upload your slides (optional),
+   - paste your script (optional, for the teleprompter),
+   - choose the language: English or Bahasa campur,
+   - choose a teleprompter mode and a feedback level,
+   - check that the microphone meter at the bottom moves when you speak.
+3. **Rehearse.** Press **Start rehearsal** and give your talk as you would in front of an audience. Move
+   to the next slide with the right arrow key, the space bar or Page Down, and go back with the left arrow
+   key. Use **Pause** if you need a break.
+4. **See your report.** Press **End & see report** when you finish.
+5. **Track your progress.** After a few runs, the Progress page shows how your pace, fillers and timing
+   change.
 
-# E6 chunk size: download a variant, point the app at it
-python scripts/download_models.py --chunk 160 1120
-COACH_ASR_MODEL=models/nemotron-en-160ms python -m eval.replay ... --realtime
-```
+For the most accurate results, rehearse in a reasonably quiet room and speak at your normal volume.
 
-Unit tests: `pytest`
+## Languages
 
-## Layout
+- **English**: for talks given in English.
+- **Bahasa campur**: for talks in Indonesian, including the English terms most technical talks use.
+  Voace keeps English words in English spelling, and whole English sentences are written in
+  English rather than translated. Fillers such as "eh", "emm", "jadi" and "gitu" are counted. The first
+  rehearsal in this mode takes a few extra seconds to start while the model loads.
 
-```
-app/        FastAPI server (WebSocket /ws) + browser UI (AudioWorklet mic capture)
-coach/      events.py (shared format) · engines/ · vad.py · analyzers/ · session.py · report.py · store.py
-eval/       replay.py (replay harness) · wer.py (WER/CER)
-scripts/    download_models.py
-```
+## Your privacy
 
-## Critical design notes
+Voace runs completely on your laptop. The audio of your rehearsals is analyzed on your computer and is
+not saved or uploaded anywhere; only the transcript and the results are kept, in the `data` folder inside
+the Voace folder.
 
-**One event format for every engine.** Engines emit `Transcript(kind="partial"|"final", words=[Word(text, start, end, conf)])`.
-Partials may still change; a final is fixed. Analysers and evaluation only see this format,
-so the Whisper engine for Bahasa mode plugs in without touching them.
+## Update or uninstall
 
-**Partial vs final.** Nemotron emits a partial whenever its hypothesis changes and a final
-after 1 s of trailing silence (sherpa-onnx endpointing). On stop, 1.5 s of silence is fed
-before flushing — without it the last word is cut off.
+**Update:** run the same install command again. Your profiles, talks and results are kept.
 
-**The VAD does not gate Nemotron.** The cache-aware model needs the continuous stream for
-correct word timestamps and endpointing, and it does not hallucinate on silence. Silero VAD
-runs alongside it for pause detection. Gating silence away from the model is for the Whisper
-engine, which does invent text during silence.
+**Uninstall:** delete the `Voace` folder in your home folder (on Windows: `C:\Users\<your name>\Voace`)
+and the Voace shortcut on your Desktop. This also deletes your saved talks and results.
 
-**Pauses** are gaps between VAD speech segments: 0.5–2 s good, 2–3 s long, over 3 s freeze.
-A pause is counted the moment speech resumes; a freeze alert fires live after 3 s.
+## Troubleshooting
 
-**Latency definitions** (`eval/replay.py`, measured against the audio clock):
+**The page does not open.** Make sure the Voace window is still open, then go to http://localhost:8000 in
+Chrome, Edge or Safari.
 
-| Metric | Meaning |
-| --- | --- |
-| word delay | first time a word is shown − when it was spoken (word end) |
-| final delay | caption line finalised − end of its last word |
-| lag | message ready − audio chunk arrival (processing backlog) |
-| RTF | compute time / audio duration |
+**No captions appear, or the microphone meter does not move.** Allow microphone access in the browser
+(the icon at the left of the address bar). On macOS, also check System Settings, Privacy and Security,
+Microphone, and turn it on for your browser. On the Setup page, check that the right microphone is
+selected.
 
-Reference run (Linux VM, 4 CPU threads, 560 ms model, sherpa-onnx test clips): WER 0.0% on
-77 words, RTF 0.08 (fast) to 0.13 (real time), word delay p50 ≈ 590 ms, lag p50 ≈ 11 ms.
+**Captions fall more and more behind.** Plug in the charger, close other heavy programs and keep the
+browser in front. Windows can slow down programs it thinks are in the background. On an older laptop,
+English mode is much lighter than Bahasa campur.
 
-## Configuration
+**The Bahasa campur button is greyed out.** Its speech model is missing. Run the install command again.
 
-| Variable | Default |
-| --- | --- |
-| `COACH_ASR_MODEL` | `models/nemotron-en-560ms` |
-| `COACH_VAD_MODEL` | `models/silero_vad.onnx` |
-| `COACH_THREADS` | half the CPU cores |
-| `COACH_PROVIDER` | `cpu` (`coreml` optional on Mac) |
-| `COACH_DB` | `data/sessions.db` |
+**PowerPoint slides do not upload.** Reading PowerPoint files needs the free LibreOffice
+(https://www.libreoffice.org). You can also save your slides as PDF and upload the PDF instead.
 
-## Not built yet
+**The Voace window shows an error about port 8000.** Voace is probably already running in another window.
+Close the other window, or use the browser tab that is already open.
 
-Bahasa campur mode (Whisper engine), script follower, hotwords, clarity heatmap, progress
-dashboard. Known limit: ASR models tend to drop "um"/"uh" — measured in experiment E5.
+## How accurate is it?
+
+We tested Voace with four speakers rehearsing technical talks on their laptops' built-in microphones.
+
+| | English | Bahasa campur |
+| --- | --- | --- |
+| Words recognized correctly | about 92% | about 87% |
+| Filler words caught | 82% | 69% |
+| Delay before a word appears | under 1 second | about 3 seconds |
+
+Names and technical terms are the hardest words. Uploading your slides, or adding the key terms of your
+talk, improves them.
+
+## About
+
+Voace was built as the final project for the Speech Recognition course (COMP6822001) at BINUS University.
+It uses NVIDIA Nemotron Speech Streaming for English and OpenAI Whisper for Bahasa campur, both running
+locally.
+
+To work on the code, run the experiments or publish a new release, see [DEVELOPMENT.md](DEVELOPMENT.md).

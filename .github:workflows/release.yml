@@ -1,0 +1,29 @@
+# Push a version tag (git tag v0.1.0 && git push origin v0.1.0) to publish a release.
+# The release carries voace.zip: the code plus the built web page, which is what install.sh / install.ps1
+# download. Models, recordings and results are not in it.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Build the web page (web/out)
+        run: npm ci --prefix web && npm run build --prefix web
+      - name: Package voace.zip
+        run: |
+          git archive --format=zip -o voace.zip HEAD
+          zip -qr voace.zip web/out
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" voace.zip --title "Voace $GITHUB_REF_NAME" --generate-notes

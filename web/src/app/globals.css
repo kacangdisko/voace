@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+:root {
+  --brand-primary: #3a3a6b;
+  --brand-primary-hover: #2f2f5a;
+  --brand-accent-soft: #efeffb;
+
+  --surface-page: #ffffff;
+  --surface-subtle: #f7f7fb;
+  --surface-sunken: #efeff5;
+
+  --text-primary: #16162a;
+  --text-secondary: #5c5c77;
+  --text-tertiary: #9a9ab0;
+  --text-on-brand: #ffffff;
+
+  --border-default: #e4e4ee;
+  --border-strong: #838383;
+
+  --status-good: #009f90;
+  --status-good-text: #00736a;
+  --status-good-soft: #e3f8f4;
+
+  --status-warn: #e79041;
+  --status-warn-text: #ae5517;
+  --status-warn-soft: #fff0de;
+
+  --status-alert: #d54877;
+  --status-alert-text: #aa2b58;
+  --status-alert-soft: #ffebf0;
+
+  --shadow-elevation-1: 0 1px 2px rgba(23, 23, 51, 0.06), 0 8px 24px -4px rgba(23, 23, 51, 0.08);
+  --shadow-nav-glow: 0 0 10px rgba(64, 64, 217, 0.45);
+}
+
+@theme inline {
+  --font-sans: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  --color-brand: var(--brand-primary);
+  --color-brand-soft: var(--brand-accent-soft);
+  --color-surface: var(--surface-page);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-ink: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-tertiary: var(--text-tertiary);
+  --color-line: var(--border-default);
+  --color-line-strong: var(--border-strong);
+  --color-good: var(--status-good);
+  --color-good-text: var(--status-good-text);
+  --color-good-soft: var(--status-good-soft);
+  --color-warn: var(--status-warn);
+  --color-warn-text: var(--status-warn-text);
+  --color-warn-soft: var(--status-warn-soft);
+  --color-alert: var(--status-alert);
+  --color-alert-text: var(--status-alert-text);
+  --color-alert-soft: var(--status-alert-soft);
+}
+
+html,
+body {
+  background-color: var(--surface-page);
+  color: var(--text-primary);
+  font-family: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+.nav-active-glow {
+  box-shadow: var(--shadow-nav-glow);
+}
+
+.card-elevated {
+  box-shadow: var(--shadow-elevation-1);
+}
+
+/* Dotted underline for low-confidence unclear words */
+.unclear-word {
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--brand-primary);
+  text-underline-offset: 4px;
+}
+
+/* Print / Export PDF clean layout */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+}

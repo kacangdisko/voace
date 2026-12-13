@@ -1,7 +1,8 @@
-"""Download the ASR and VAD models into models/ (from sherpa-onnx GitHub releases).
+"""Download the speech models into models/: Nemotron + Silero VAD (sherpa-onnx GitHub releases) and,
+with --whisper, Whisper small for Bahasa campur mode (Hugging Face). Models already there are skipped.
 
-    python scripts/download_models.py              # Nemotron, 560 ms chunks (default)
-    python scripts/download_models.py --chunk 160 1120   # extra variants for experiment E6
+    python scripts/download_models.py --whisper    # what the installers run
+    python scripts/download_models.py --chunk 160 1120   # extra Nemotron variants for experiment E6
 
 Use a variant with: COACH_ASR_MODEL=models/nemotron-en-160ms
 """
@@ -26,7 +27,9 @@ def fetch(url: str, dest: Path) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--chunk", type=int, nargs="+", default=[560], choices=CHUNKS)
-    chunks = ap.parse_args().chunk
+    ap.add_argument("--whisper", action="store_true", help="also Whisper small (464 MB) for Bahasa mode")
+    args = ap.parse_args()
+    chunks = args.chunk
     MODELS.mkdir(exist_ok=True)
 
     vad = MODELS / "silero_vad.onnx"
@@ -45,6 +48,12 @@ def main() -> None:
             tar.extractall(MODELS, filter="data")
         (MODELS / name).rename(target)
         archive.unlink()
+
+    whisper = MODELS / "faster-whisper-small"
+    if args.whisper and not (whisper / "model.bin").exists():
+        from huggingface_hub import snapshot_download
+        print(f"  {whisper.name}: downloading from Hugging Face (464 MB)")
+        snapshot_download("Systran/faster-whisper-small", local_dir=whisper)
     print(f"Models ready in {MODELS}")
 
 

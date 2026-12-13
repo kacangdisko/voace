@@ -32,9 +32,13 @@
           <option value="silent">Silent - report only</option>
         </select>
       </label>
-      <label>Filler words (comma-separated)
-        <textarea id="fillers" rows="2"></textarea>
-      </label>
+      <details class="custom">
+        <summary>Customize filler words</summary>
+        <label>Filler words (comma-separated)
+          <textarea id="fillers" rows="2"></textarea>
+        </label>
+        <small>Words like "so" and "like" only count when used as fillers: next to a pause or comma, not in "I like it".</small>
+      </details>
       <button id="start">Start rehearsal</button>
       <p id="error" class="error" hidden></p>
     </section>

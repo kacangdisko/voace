@@ -21,12 +21,41 @@ def test_syllables():
     assert pace.syllables("pantai", "id") == 2
 
 
-def test_fillers_multiword_and_punctuation():
-    ws = words(("So,", 0), ("you", 1), ("know", 2), ("um", 3), ("I", 4), ("like", 5), ("it.", 6))
-    hits = fillers.find(ws, fillers.EN)
-    assert [h[2] for h in hits] == ["so", "you know", "um", "like"]
-    assert fillers.summary(ws, fillers.EN, minutes=0.5) == {
-        "total": 4, "per_min": 8.0, "by_word": {"so": 1, "you know": 1, "um": 1, "like": 1}}
+def speech(text, gaps=None):
+    """Words 0.25 s long, 0.1 s apart; gaps={index: seconds} adds a pause before that word."""
+    out, t = [], 0.0
+    for i, w in enumerate(text.split()):
+        t += (gaps or {}).get(i, 0.0)
+        out.append(Word(w, round(t, 2), round(t + 0.25, 2)))
+        t += 0.35
+    return out
+
+
+def found(ws, end_is_boundary=True):
+    return [h[2] for h in fillers.find(ws, fillers.EN, end_is_boundary)]
+
+
+def test_fillers_counted_only_when_used_as_fillers():
+    ws = speech("So, today we like this. It's actually faster, like, basically you know that um works")
+    assert found(ws) == ["so", "like", "basically", "um"]
+    assert fillers.summary(ws, fillers.EN, minutes=0.5)["total"] == 4
+
+
+def test_fillers_normal_use_not_counted():
+    assert found(speech("I like it so much and it is actually good")) == []
+    assert found(speech("it is so good")) == []
+
+
+def test_fillers_pause_marks_a_filler():
+    assert found(speech("it is so good", gaps={3: 0.8})) == ["so"]    # "so ... good"
+    assert found(speech("we actually need this", gaps={1: 0.8})) == ["actually"]
+
+
+def test_fillers_live_edge_waits_for_context():
+    ws = speech("it is actually")
+    assert found(ws, end_is_boundary=False) == []   # next word not heard yet
+    assert found(ws, end_is_boundary=True) == ["actually"]
+    assert fillers.flags(speech("um I like it"), fillers.EN) == [True, False, False, False]
 
 
 def test_pace_and_nudge():
@@ -64,3 +93,12 @@ def test_token_merge():
     assert [w.text for w in ws] == ["After", "early,"]
     assert ws[1].start == 7.72 and ws[1].end == 7.88
     assert 0 < ws[1].conf < 1
+
+
+def test_filler_spellings_are_one_filler():
+    from coach.analyzers.fillers import canonical, summary
+    assert [canonical(w) for w in ("em", "emmm", "hmm", "ehm", "eee", "umm", "uhh", "erm")] == \
+        ["emm", "emm", "emm", "emm", "eh", "um", "uh", "um"]
+    assert canonical("them") == "them" and canonical("meme") == "meme"
+    words = [Word(t, i, i + 0.3) for i, t in enumerate(["Em,", "jadi", "eee", "token"])]
+    assert summary(words, ["eh", "emm"], 1.0)["total"] == 2

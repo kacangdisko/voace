@@ -6,3 +6,10 @@ data/
 results/
 *.db
 .DS_Store
+web/node_modules/
+web/.next/
+web/out/
+web/.env*.local
+
+web/tsconfig.tsbuildinfo
+voace.zip

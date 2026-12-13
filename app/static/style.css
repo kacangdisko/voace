@@ -17,6 +17,8 @@ select, input, textarea { display: block; width: 100%; margin-top: 4px; padding:
 button, .button { display: inline-block; padding: 10px 18px; font: inherit; font-weight: 600; color: #fff; background: var(--accent); border: 0; border-radius: 8px; cursor: pointer; text-decoration: none; }
 button:disabled { opacity: 0.5; }
 .error { color: var(--bad); }
+.custom { margin-bottom: 16px; font-size: 14px; color: var(--muted); }
+.custom summary { cursor: pointer; color: var(--accent); margin-bottom: 8px; }
 
 .meters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
 .meter { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }

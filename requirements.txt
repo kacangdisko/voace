@@ -1,0 +1,27 @@
+# Voace: everything the app, the evaluation scripts and the tests need. Python 3.12.
+# Every package installs from a prebuilt wheel on macOS (Apple Silicon), Windows and Linux.
+# The installers (install.sh / install.ps1) install this with uv; by hand:
+#   python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
+
+# Speech recognition
+sherpa-onnx==2.0.2           # English: Nemotron Streaming EN (int8) + Silero VAD, on CPU
+faster-whisper==1.2.1        # Bahasa campur: Whisper on CPU via CTranslate2
+huggingface-hub==2.4.0       # downloads the Whisper model
+
+# Web server
+fastapi==0.165.0
+uvicorn[standard]==0.54.0
+websockets==17.4
+python-multipart==0.0.34     # slide uploads
+
+# Audio, slides, coaching
+numpy==2.5.5
+soundfile==0.14.0
+av>=14                       # decodes any recording format (scripts/prepare_data.py); also needed by faster-whisper
+rapidfuzz==3.14.6            # teleprompter: fuzzy line matching
+pymupdf==2.1                 # PDF slides
+python-pptx==1.0.2           # PowerPoint slides
+
+# Evaluation and tests
+jiwer==4.0.0
+pytest==9.2.0

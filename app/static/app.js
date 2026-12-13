@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id);
-let ws, ctx, mic, band = [130, 160], targetS = 300, fillerSet = new Set(), finalHTML = "", nudgeTimer;
+let ws, ctx, mic, band = [130, 160], targetS = 300, finalHTML = "", nudgeTimer;
 
 init();
 
@@ -15,7 +15,6 @@ async function init() {
 
 async function start() {
   const fillers = $("fillers").value.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
-  fillerSet = new Set(fillers.filter((f) => !f.includes(" ")));
   targetS = Number($("target").value) * 60;
   try {
     // Raw mic: browser noise suppression / AGC would hide what the speaker really sounds like.
@@ -62,7 +61,7 @@ function handle(m) {
 }
 
 function caption(m) {
-  const html = wordsHTML(m.words.map((w) => ({ ...w, filler: fillerSet.has(norm(w.text)) })));
+  const html = wordsHTML(m.words); // the server marks fillers using context
   if (m.kind === "final") {
     finalHTML += (finalHTML ? " " : "") + html;
     $("final").innerHTML = finalHTML;
@@ -147,7 +146,6 @@ function paceChart(pts, [lo, hi]) {
 const wordsHTML = (ws) => ws.map((w) => (w.filler ? `<mark>${esc(w.text)}</mark>` : esc(w.text))).join(" ");
 const stat = (label, value, sub = "") => `<div class="meter"><span class="label">${label}</span><b>${value}</b><small>${sub}</small></div>`;
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
-const norm = (t) => t.toLowerCase().replace(/[^\p{L}\p{N}\s'-]/gu, "").replace(/^[-' ]+|[-' ]+$/g, "");
 const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const setStatus = (t) => ($("status").textContent = t);
 
