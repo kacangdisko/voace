@@ -18,7 +18,7 @@ NAME = set("chatgpt claude gemini llama google ashish vaswani meta nvidia anthro
 # "transformer", kept in English in ID-A too. Loanwords Indonesian spells the same way (model, token,
 # parameter) count as Indonesian.
 EN = set("""all attention author by chatbot co code constitutional embedding encoding explain feedback fine
-from generate grammar human inference is language large learning need network neural next paper positional
+architecture from generate grammar human inference is language large learning need network neural next paper positional
 predict pretraining prompt random reasoning recurrent reinforcement self sequence setting simple so source
 step supervised task temperature the train transformer tune tuning unbelievable vector website you pre tra""".split())
 
